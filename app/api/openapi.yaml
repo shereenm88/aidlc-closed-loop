@@ -1,0 +1,124 @@
+openapi: 3.1.0
+info:
+  title: Executive Persona Lab API
+  version: 0.1.0
+  description: Private research API for grounded executive persona simulation on Netlify Functions.
+servers:
+  - url: /api/v1
+paths:
+  /health:
+    get:
+      summary: Service health check
+      responses:
+        "200":
+          description: Service is healthy
+  /personas:
+    get:
+      summary: List all registered executive personas (seeded with 7 executives)
+      responses:
+        "200":
+          description: Persona list
+  /personas/{id}:
+    get:
+      summary: Fetch one-page Persona Profile Card and weighted public sources
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Persona Profile Card
+        "404":
+          description: Persona not found
+  /personas/ingest:
+    post:
+      summary: Create and register a new persona from a public LinkedIn or X profile (requires confirmed=true)
+      responses:
+        "201":
+          description: Persona registered
+        "400":
+          description: Validation error or confirmation missing
+        "422":
+          description: No accessible public posts
+  /orchestrator/recommend:
+    post:
+      summary: Rank matching executive personas for a plain-language research goal
+      responses:
+        "200":
+          description: Ranked recommendations or honest no-match response
+  /interviews:
+    post:
+      summary: Start a clean-slate 1:1 interview session
+      responses:
+        "201":
+          description: Clean-slate session created
+  /interviews/{id}:
+    get:
+      summary: Retrieve an interview session owned by the caller
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Interview session
+        "404":
+          description: Session not found
+  /interviews/{id}/messages:
+    post:
+      summary: Send a question and receive a grounded, simulation-labeled persona reply
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Persona reply with grounding label, audit note, and source citations
+  /interviews/{id}/followups:
+    post:
+      summary: Request Orchestrator probing follow-up suggestions for an active interview
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Suggested follow-up questions
+  /interviews/{id}/handoff:
+    post:
+      summary: Hand off mid-session to another executive persona preserving the research goal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "201":
+          description: Clean-slate session created for target persona
+  /interviews/{id}/summary:
+    post:
+      summary: End interview and save a structured Insights Summary (requires confirmed=true)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "201":
+          description: Saved Insights Summary
+  /summaries:
+    get:
+      summary: List saved Insights Summaries for the authenticated researcher
+      responses:
+        "200":
+          description: Saved summaries
