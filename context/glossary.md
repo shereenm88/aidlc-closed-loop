@@ -18,3 +18,9 @@
 | Closed loop | Finding → GitHub issue → AI-DLC fix → lesson in `context/lessons.md` → every agent reads it. |
 | Fingerprint | Stable ID of a finding; repeats add a comment to the open issue instead of a new issue. |
 | Context layer | The `context/` folder: the single source of truth every agent reads. |
+| Orchestrator | The AI Research Guide that interprets a user's research goal, recommends executive personas, suggests follow-ups, handles mid-session hand-offs, triggers persona builds, and compiles insights summaries. |
+| Executive Persona | A simulated interviewee modeled on one real public executive, grounded strictly in their public posts and explicitly labeled as a simulation. |
+| Persona Profile Card | A one-page structured summary of an executive persona: role, org, positioning, core beliefs with source links, best topics, likely objections, and known blind spots. |
+| Grounding Label | Per-reply evidence badge (`Grounded`, `Inferred`, or `Speculative`) paired with a one-sentence audit note and clickable source post links. |
+| Evidence Weighting | Rule that original posts and reshares with the executive's own commentary count as primary evidence, while plain reposts carry lower weight. |
+| Insights Summary | Structured post-interview artifact capturing key reactions, objections, what would win the executive over, notable quotes with source references, and grounding caveats. |
