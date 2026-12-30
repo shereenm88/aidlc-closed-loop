@@ -34,6 +34,8 @@ node_modules/
 dist/
 coverage/
 .aws-sam/
+.netlify/
+.netlify-build/
 __pycache__/
 .pytest_cache/
 tests/e2e/playwright-report/

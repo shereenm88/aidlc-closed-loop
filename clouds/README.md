@@ -6,6 +6,7 @@ a cloud. An add-on supplies what differs between clouds.
 | Add-on | State |
 |---|---|
 | `aws` | Included: deploy pipeline, bootstrap, firewall, closed loop, runbook |
+| `netlify` | Included: Netlify staging/production deploy pipeline, `netlify.toml`, closed-loop handler, runbook |
 
 Choose one per project, before editing `context/`:
 

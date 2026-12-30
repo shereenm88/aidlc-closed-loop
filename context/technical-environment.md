@@ -1,16 +1,15 @@
 # Technical Environment
 
-Project technical defaults for **Executive Persona Lab** deployed on **Netlify**.
+Project technical defaults for **Netlify**.
 
 Part of the shared context layer (`context/`), read by every agent. The few rules that must
 never be broken are repeated in `aidlc/spaces/default/memory/project.md`.
 
 ## Project Technical Summary
 
-Greenfield web application with an AI Research Orchestrator and grounded Executive Persona
-simulation agents. One repository. CI/CD on GitHub Actions with **Netlify** hosting two
-environments: `staging` (Netlify deploy previews / branch deploy) and `production` (behind
-manual GitHub environment approval).
+Greenfield web application, optionally with an AI agent. One repository. CI/CD on GitHub Actions
+deploying to **Netlify** across two environments: `staging` (Netlify staging alias deploy) and
+`production` (behind manual GitHub environment approval).
 
 **Cloud / Hosting: Netlify.**
 
@@ -19,18 +18,18 @@ Repository layout the build must follow:
 | Path | Contents |
 |---|---|
 | `app/web/` | React + TypeScript single-page app (Vite) |
-| `app/api/` | TypeScript (Node.js 22) REST API, Orchestrator, and Persona agents (Netlify Functions) |
-| `infra/app/` | Netlify configuration (`netlify.toml`) and infrastructure definitions |
+| `app/api/` | TypeScript (Node.js 22) REST API and any agent (Netlify Functions) |
+| `netlify.toml` | Netlify build, redirect, function, and security header configuration |
 | `tests/e2e/` | Playwright end-to-end and accessibility tests (already scaffolded) |
 | `tests/perf/` | k6 smoke/load test (already scaffolded) |
-| `tests/ai-security/` | promptfoo tests for the Orchestrator and Persona agents (already scaffolded) |
+| `tests/ai-security/` | promptfoo tests for an AI agent (already scaffolded) |
 
 ## Programming Languages and Libraries
 
 - TypeScript (strict mode) for application code; no plain JavaScript.
 - Web: React 19, Vite, React Router, Testing Library, Vitest.
-- API: Zod for input validation, Vitest, Netlify Functions (Node.js 22), Netlify Blobs / Netlify DB (Postgres) for personas, source posts, interview sessions, and insights summaries.
-- AI: Netlify AI Gateway (or configured LLM provider via environment secrets) with structured JSON outputs for grounding labels, audit notes, and citations.
+- API: Zod for input validation, Vitest, Netlify Functions (Node.js 22), Netlify Blobs / Netlify DB (Postgres).
+- AI: Netlify AI Gateway (or configured LLM provider via Netlify environment variables) with structured outputs.
 - Tests: Playwright with `@axe-core/playwright`, k6, promptfoo.
 - Prohibited: agent frameworks that hide prompts or tool calls from logs, and any library with
   a known critical CVE.
@@ -41,26 +40,22 @@ Repository layout the build must follow:
   pay-per-use services that cost little when idle.
 - JSON REST under `/api/v1`; Zod-validated input; errors as
   `{ "error": { "code", "message" } }`; OpenAPI file at `app/api/openapi.yaml`.
-- AI agents (Orchestrator and Executive Personas): explicit, bounded loop (limit tool turns and
-  time). Every tool is `read-only` or `requires confirmation`; the model never sets confirmation
-  itself. Tools run with the caller's identity.
-- Keep personal data to the minimum (public executive posts only; no social logins). Accessible
-  (WCAG 2.2 AA) and responsive.
+- AI agent (if any): explicit, bounded loop (limit tool turns and time). Every tool is
+  `read-only` or `requires confirmation`; the model never sets confirmation itself. Tools run
+  with the caller's identity.
+- Keep personal data to the minimum. Accessible (WCAG 2.2 AA) and responsive.
 
 ## Security
 
-- Private research workspace with managed sign-in (e.g. Netlify Identity or site access control);
-  role checks happen server-side.
+- Managed sign-in (Netlify Identity or site access control); role checks happen server-side.
 - Encryption at rest, TLS only, storage private by default.
-- No secrets in code or workflow files; runtime secrets in Netlify environment variables / GitHub
-  Actions secrets.
-- Rate limiting on API and AI endpoints, least-privilege tokens, and budget/usage caps on LLM calls.
+- No secrets in code, `netlify.toml`, or workflow files; runtime secrets in Netlify environment
+  variables and GitHub Actions secrets. Never commit `.netlify/`.
+- Rate limiting on API and AI endpoints, least-privilege tokens, and usage/token caps.
 - Alarms/checks named with the prefix `aidlc-closed-loop-`: API error rate, function errors, p95
   latency, blocked-request spike, model throttles, and refusal spikes.
-- AI (OWASP Top 10 for LLM Applications): all user inputs and scraped public social posts are
-  untrusted model input (defend against indirect prompt injection in executive posts); tool calls
-  are validated and authorized server-side; cap tokens and requests to limit cost; never fabricate
-  private metrics or impersonate executives without simulation labeling.
+- AI (OWASP Top 10 for LLM Applications): all user and external text is untrusted model input;
+  tool calls are validated and authorized server-side; cap tokens and requests to limit cost.
 
 ## Testing
 
@@ -74,4 +69,5 @@ Repository layout the build must follow:
 
 The pipeline starts from a spec (`specs/<name>/`). A person approves every AI-DLC gate; each
 approval becomes a `gate:` pull request that merges only when the checks pass. Staging builds
-and verifies the artifact; production deploys after staging tests pass and a person approves.
+and signs the artifact; production deploys that exact verified artifact once staging tests pass
+and a person approves.
