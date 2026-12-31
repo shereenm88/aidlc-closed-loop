@@ -87,6 +87,9 @@ jobs:
             sbom.spdx.json
           if-no-files-found: error
           retention-days: 90
+      - name: Install API dependencies for Netlify Functions bundling
+        working-directory: app/api
+        run: npm ci
       - name: Deploy staging alias on Netlify
         id: deploy
         env:
@@ -97,12 +100,13 @@ jobs:
           OUT=$(npx --yes netlify-cli@23.11.0 deploy \
             --alias staging \
             --dir app/web/dist \
+            --functions app/api/netlify/functions \
             --json)
           URL=$(printf '%s' "$OUT" | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.deploy_url || d.url || '');")
           [ -n "$URL" ] || { echo "::error::Netlify deploy returned no URL"; exit 1; }
           {
             echo "web_url=$URL"
-            echo "api_url=${URL}/api/v1"
+            echo "api_url=$URL"
             if [ -n "$AGENT_PATH" ]; then
               echo "agent_url=${URL}${AGENT_PATH}"
             else
@@ -215,6 +219,9 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      - name: Install API dependencies for Netlify Functions bundling
+        working-directory: app/api
+        run: npm ci
       - name: Deploy verified build to Netlify production
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
@@ -222,4 +229,5 @@ jobs:
         run: |
           npx --yes netlify-cli@23.11.0 deploy \
             --prod \
-            --dir .netlify-build/dist
+            --dir .netlify-build/dist \
+            --functions app/api/netlify/functions
