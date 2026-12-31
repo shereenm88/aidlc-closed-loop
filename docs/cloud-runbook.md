@@ -30,9 +30,12 @@ gh secret set STAGING_TEST_TOKEN
 ```
 
 ## 3. Protect staging & configure runtime environment variables
-- Add runtime secrets (LLM / AI Gateway keys, database URLs, public data adapters) in
-  **Netlify → Project configuration → Environment variables**, scoped per deploy context.
-  Never place secrets in `netlify.toml`.
+- Add runtime secrets in **Netlify → Project configuration → Environment variables**, scoped per
+  deploy context. Never place secrets in `netlify.toml`:
+  - `GEMINI_MODEL` (optional, default `gemini-2.5-flash` via Netlify AI Gateway)
+  - `APIFY_TOKEN` (for on-demand LinkedIn & X public-post collection)
+  - `APIFY_LINKEDIN_ACTOR_ID` (optional, default `apimaestro~linkedin-profile-posts`)
+  - `APIFY_X_ACTOR_ID` (optional, default `apidojo~tweet-scraper`)
 - Keep staging URLs (`staging--<site>.netlify.app`) out of search engines and public access by
   enabling **Password Protection for non-production deploys** (or setting project visibility to
   private on Credit-based plans).

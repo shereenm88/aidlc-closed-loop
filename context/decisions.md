@@ -6,6 +6,7 @@
 >
 > The entries below come with the framework. Change them if your project needs something else.
 
+- D-010 (2026-12-30): Use Apify LinkedIn & X public-post actors (`APIFY_TOKEN`, `APIFY_LINKEDIN_ACTOR_ID`, `APIFY_X_ACTOR_ID`) for on-demand persona ingestion with a direct public-post paste fallback, and Gemini via Netlify AI Gateway (`GEMINI_MODEL`, default `gemini-2.5-flash`) for Orchestrator and Persona inference. Avoids personal social logins and provider key sprawl.
 - D-009 (2026-12-30): Deploy Executive Persona Lab on Netlify (static SPA + Netlify Functions + Netlify Blobs/DB + Netlify AI Gateway) instead of AWS. Simpler operations and lower idle cost for a private web research tool.
 - D-008 (2026-12-27): The closed loop must tell the operator when it fails itself. A broken loop would otherwise tell nobody.
 - D-007 (2026-12-27): Build once, deploy everywhere. Staging builds, signs (SLSA provenance) and keeps an SBOM; production deploys that artifact only after `gh attestation verify`. Proves production runs exactly what staging tested.

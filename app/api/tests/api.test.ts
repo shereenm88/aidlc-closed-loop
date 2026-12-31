@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { AiEngine } from "../src/ai-engine.js";
-import { parsePublicProfileTarget } from "../src/ingest.js";
+import { fetchPublicPostsViaApify, parsePublicProfileTarget } from "../src/ingest.js";
 import { createApiHandler } from "../src/router.js";
 import { MemoryWorkspaceStore } from "../src/store.js";
 
@@ -345,5 +345,42 @@ describe("Executive Persona Lab API (Unit 1)", () => {
     );
     const malData = (await malwareRefusal.json()) as { reply: { content: string } };
     expect(malData.reply.content.toLowerCase()).toContain("cannot help");
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    delete process.env.APIFY_TOKEN;
+  });
+
+  it("FR-8 Apify adapter fetches and normalizes LinkedIn/X posts with primary vs secondary weighting", async () => {
+    process.env.APIFY_TOKEN = "test-apify-token";
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify([
+          {
+            url: "https://x.com/satyanadella/status/1",
+            text: "Enterprise AI requires trust, security, and measurable productivity.",
+            createdAt: "2026-12-01",
+            isRetweet: false,
+          },
+          {
+            url: "https://x.com/satyanadella/status/2",
+            text: "Reposting our partner keynote highlights from today.",
+            createdAt: "2026-12-02",
+            isRetweet: true,
+          },
+        ]),
+        { status: 200 },
+      ),
+    );
+
+    const posts = await fetchPublicPostsViaApify({
+      platform: "x",
+      handle: "satyanadella",
+      profileUrl: "https://x.com/satyanadella",
+    });
+    expect(posts).toHaveLength(2);
+    expect(posts?.[0]?.postType).toBe("original");
+    expect(posts?.[1]?.postType).toBe("plain_repost");
   });
 });
