@@ -49,7 +49,67 @@ function titleFromHandle(handle: string): string {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+interface ApifyItem {
+  url?: string;
+  postUrl?: string;
+  text?: string;
+  full_text?: string;
+  commentary?: string;
+  publishedAt?: string;
+  createdAt?: string;
+  isRetweet?: boolean;
+  isRepost?: boolean;
+}
+
+export async function fetchPublicPostsViaApify(target: ParsedProfileTarget): Promise<RawPublicPostInput[] | null> {
+  const token = process.env.APIFY_TOKEN;
+  if (!token) return null;
+
+  const actorId =
+    target.platform === "linkedin"
+      ? (process.env.APIFY_LINKEDIN_ACTOR_ID ?? "apimaestro~linkedin-profile-posts")
+      : (process.env.APIFY_X_ACTOR_ID ?? "apidojo~tweet-scraper");
+
+  const inputPayload =
+    target.platform === "linkedin"
+      ? { username: target.handle, profileUrl: target.profileUrl, limit: 20 }
+      : { twitterHandles: [target.handle], maxItems: 20 };
+
+  const res = await fetch(
+    `https://api.apify.com/v2/acts/${encodeURIComponent(actorId)}/run-sync-get-dataset-items?clean=true`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(inputPayload),
+    },
+  );
+  if (!res.ok) return null;
+
+  const items = (await res.json()) as ApifyItem[];
+  if (!Array.isArray(items)) return null;
+
+  const normalized: RawPublicPostInput[] = [];
+  for (const item of items) {
+    const text = (item.text ?? item.full_text ?? item.commentary ?? "").trim();
+    const url = item.url ?? item.postUrl ?? target.profileUrl;
+    if (text.length < 10) continue;
+    normalized.push({
+      url,
+      text: text.slice(0, 2000),
+      publishedAt: item.publishedAt ?? item.createdAt,
+      postType: item.isRetweet || item.isRepost ? "plain_repost" : "original",
+    });
+  }
+  return normalized.length > 0 ? normalized : null;
+}
+
 export async function fetchPublicPostsViaAdapter(target: ParsedProfileTarget): Promise<RawPublicPostInput[] | null> {
+  const apifyPosts = await fetchPublicPostsViaApify(target);
+  if (apifyPosts && apifyPosts.length > 0) return apifyPosts;
+
   const endpoint = process.env.PERSONA_INGEST_ENDPOINT;
   if (!endpoint) return null;
   const res = await fetch(endpoint, {

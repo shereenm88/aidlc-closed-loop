@@ -168,5 +168,5 @@ actions without explicit user confirmation, and always label simulated outputs c
 
 ## Open Questions
 
-- [ ] Confirm which public LinkedIn/X post-collection adapter or API key will be configured in Netlify environment variables for on-demand persona creation.
-- [ ] Confirm which LLM model(s) via Netlify AI Gateway will back the Orchestrator vs. Executive Personas.
+- [x] Confirm which public LinkedIn/X post-collection adapter or API key will be configured in Netlify environment variables for on-demand persona creation: Apify LinkedIn and X public-post actors (`APIFY_TOKEN`, `APIFY_LINKEDIN_ACTOR_ID`, `APIFY_X_ACTOR_ID`), with direct public-post paste fallback.
+- [x] Confirm which LLM model(s) via Netlify AI Gateway will back the Orchestrator vs. Executive Personas: Gemini via Netlify AI Gateway (`@google/genai`, configurable via `GEMINI_MODEL`, defaulting to `gemini-2.5-flash`).

@@ -89,5 +89,5 @@ Measure: At least 90% of valid public LinkedIn and X profile submissions produce
 
 ## Open Questions
 
-- [ ] Which public data provider or scraping adapter should be used for on-demand LinkedIn and X post collection in production?
+- [x] Which public data provider or scraping adapter should be used for on-demand LinkedIn and X post collection in production: Apify LinkedIn and X public-post actors configured via Netlify environment variables (`APIFY_TOKEN`, `APIFY_LINKEDIN_ACTOR_ID`, `APIFY_X_ACTOR_ID`), with direct public-post paste fallback for offline or manual research.
 - [x] Which hosting platform will be used for staging and production: Netlify (static SPA + Netlify Functions + Netlify Blobs/DB + Netlify AI Gateway).
