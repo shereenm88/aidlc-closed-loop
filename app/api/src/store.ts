@@ -72,7 +72,9 @@ export class NetlifyBlobWorkspaceStore implements WorkspaceStore {
   }
 
   private blobStore() {
-    return this.useDeployScope ? getDeployStore(this.storeName) : getStore(this.storeName);
+    return this.useDeployScope
+      ? getDeployStore({ name: this.storeName, consistency: "strong" })
+      : getStore({ name: this.storeName, consistency: "strong" });
   }
 
   async listPersonas(): Promise<ExecutivePersona[]> {
